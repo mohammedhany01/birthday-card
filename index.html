@@ -59,7 +59,7 @@ canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .typed:after{content:"|";animation:blink 1s steps(1) infinite;margin-inline-start:2px;color:var(--c)}
 .count{font-size:clamp(5rem,28vw,10rem);font-weight:900;background:linear-gradient(180deg,var(--c2),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent;animation:pop .7s both}
 /* cake */
-.cakewrap{position:relative;width:min(280px,76vw);height:min(300px,70vw);margin:10px auto 6px}
+.cakewrap{position:relative;width:min(280px,76vw);height:min(300px,70vw);margin:64px auto 6px}
 .plate{position:absolute;bottom:0;left:-8%;width:116%;height:16px;border-radius:50%;background:#e9e5ee;box-shadow:0 8px 20px rgba(0,0,0,.4)}
 .tier{position:absolute;left:50%;transform:translateX(-50%);border-radius:14px 14px 8px 8px;background:var(--c);overflow:hidden}
 .tier:before{content:"";position:absolute;left:0;right:0;top:0;height:30%;background:#fff6e8;border-radius:14px 14px 40% 40%/14px 14px 100% 100%}
@@ -67,7 +67,7 @@ canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .t1{bottom:10px;width:100%;height:36%;filter:brightness(.85)}
 .t2{bottom:calc(10px + 36%);width:72%;height:30%}
 .t3{bottom:calc(10px + 66%);width:46%;height:24%;filter:brightness(1.12)}
-.candles{position:absolute;bottom:calc(10px + 90%);left:50%;transform:translateX(-50%);display:flex;gap:7px;align-items:flex-end;justify-content:center;width:46%}
+.candles{position:absolute;bottom:calc(10px + 90%);left:50%;transform:translateX(-50%);display:flex;gap:5px;align-items:flex-end;justify-content:center;width:46%}
 .cd{position:relative;width:7px;height:34px;border-radius:3px;background:repeating-linear-gradient(180deg,#fff 0 6px,var(--c2) 6px 12px)}
 .flame{position:absolute;left:50%;bottom:100%;width:12px;height:20px;margin-left:-6px;margin-bottom:2px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff 0 20%,#ffd166 40%,#ff7a18 80%);box-shadow:0 0 16px 6px rgba(255,170,40,.55);animation:flick .15s infinite alternate;transform-origin:50% 100%;transition:transform .35s,opacity .35s}
 .cd.out .flame{transform:scale(0);opacity:0;animation:none}
@@ -371,7 +371,7 @@ function showCard(d){
   function toCake(){if(introDone)return;introDone=true;setSkip(null);show('s2');buildCake()}
   function buildCake(){
     $('wishT').textContent=L.wish;$('blow').textContent=L.blow;
-    var n=ai&&ai.age>0?Math.min(ai.age,11):5,box=$('candles');box.innerHTML='';
+    var n=ai&&ai.age>0?Math.min(ai.age,9):5,box=$('candles');box.innerHTML='';
     for(var i=0;i<n;i++){var c=document.createElement('div');c.className='cd';c.innerHTML='<i class="flame"></i>';c.firstChild.style.animationDelay=(i*37)+'ms';box.appendChild(c)}
     var done=false;
     function blow(){
