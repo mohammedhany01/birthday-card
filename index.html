@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Birthday Card Maker</title>
+<meta name="description" content="Make a personal birthday card and send it as a link.">
+<style>
+:root{--c:#ff4d8d;--c2:#ffd166;--bg:#fff7fb;--ink:#2b1b2e}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;overflow-x:hidden}
+.hidden{display:none!important}
+.wrap{max-width:520px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:2rem;margin:.2em 0}
+.sub{opacity:.75;margin-bottom:22px}
+label{display:block;font-weight:600;margin:16px 0 6px}
+input[type=text],input[type=date],input[type=url],select,textarea{font-family:inherit;width:100%;padding:12px 14px;border:2px solid #e8d9e3;border-radius:12px;font-size:1rem;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--c)}
+input[type=color]{width:64px;height:44px;border:none;background:none;padding:0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ccc;cursor:pointer}
+button.main{margin-top:24px;width:100%;padding:14px;border:none;border-radius:14px;background:var(--c);color:#fff;font-size:1.1rem;font-weight:700;cursor:pointer}
+button.alt{padding:10px 14px;border:2px solid var(--c);background:#fff;color:var(--c);border-radius:10px;font-weight:600;cursor:pointer}
+.hint{font-size:.85rem;opacity:.65;margin-top:4px}
+.err{color:#c0182f;font-size:.9rem;margin-top:8px}
+.result{margin-top:26px;padding:16px;border-radius:14px;background:#fff;border:2px dashed var(--c)}
+.result input{margin:10px 0}
+/* card */
+#card{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;position:relative;
+ background:radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--c) 35%,#fff),transparent 60%),radial-gradient(circle at 80% 90%,color-mix(in srgb,var(--c2) 45%,#fff),transparent 55%),#fff}
+.box{max-width:560px;position:relative;z-index:2}
+.gift{font-size:5rem;cursor:pointer;animation:bounce 1.2s infinite;background:none;border:none}
+.open h2{font-size:1.4rem;margin:.2em 0 1em}
+.btn{padding:14px 28px;border:none;border-radius:999px;background:var(--c);color:#fff;font-size:1.1rem;font-weight:700;cursor:pointer;box-shadow:0 8px 24px color-mix(in srgb,var(--c) 50%,transparent)}
+.hb{font-size:clamp(2.2rem,9vw,4rem);line-height:1.1;margin:0;color:var(--c);font-weight:900;animation:pop .8s both}
+.nm{font-size:clamp(2.6rem,12vw,5.5rem);margin:.1em 0;font-weight:900;background:linear-gradient(90deg,var(--c),var(--c2),var(--c));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite,pop .9s .2s both;word-break:break-word}
+.msg{font-size:1.2rem;margin:.6em 0;animation:fade 1s .6s both}
+.age{display:inline-block;margin:10px 0;padding:8px 18px;border-radius:999px;background:var(--c);color:#fff;font-weight:700;animation:fade 1s .9s both}
+.cd{font-size:.95rem;opacity:.8;animation:fade 1s 1.1s both}
+.wishes{list-style:none;padding:0;margin:18px 0;animation:fade 1s 1.2s both}
+.wishes li{margin:6px 0;font-size:1.05rem}
+.player{margin:18px auto;max-width:480px;animation:fade 1s 1.4s both}
+.player iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.player audio{width:100%}
+.together{margin:14px auto;padding:10px 18px;border-radius:14px;background:#fff;border:2px solid var(--c);display:inline-block;font-weight:600;animation:fade 1s 1s both}
+.pm{margin:16px auto;padding:16px 20px;max-width:480px;background:#fff;border-left:6px solid var(--c);border-radius:12px;text-align:left;white-space:pre-wrap;font-size:1.1rem;box-shadow:0 6px 20px rgba(0,0,0,.08);animation:fade 1s 1.1s both}
+.joke{margin:12px 0;font-style:italic;opacity:.85;animation:fade 1s 1.2s both}
+.note{font-size:.9rem;opacity:.7}
+.mk{margin-top:26px;font-size:.85rem}
+.mk a{color:var(--c)}
+.float{position:fixed;bottom:-40px;font-size:1.6rem;animation:rise linear forwards;z-index:1;pointer-events:none}
+canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:5}
+@keyframes bounce{50%{transform:translateY(-14px)}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes shine{to{background-position:200%}}
+@keyframes rise{to{transform:translateY(-115vh) rotate(40deg);opacity:.2}}
+</style>
+</head>
+<body>
+<main id="maker" class="wrap hidden">
+  <h1>🎂 Birthday Card Maker</h1>
+  <p class="sub">Fill in the details, get a link, and send it. They open it and get a birthday surprise.</p>
+  <form id="f" autocomplete="off">
+    <label for="name">Their name</label>
+    <input id="name" type="text" maxlength="40" placeholder="e.g. Sara" required>
+    <label for="dob">Date of birth</label>
+    <input id="dob" type="date" required>
+    <label for="gender">Gender</label>
+    <select id="gender"><option value="f">Female</option><option value="m">Male</option><option value="x">Prefer not to say</option></select>
+    <label for="color">Site color</label>
+    <div class="row"><input id="color" type="color" value="#ff4d8d">
+      <span class="sw" style="background:#ff4d8d" data-c="#ff4d8d"></span><span class="sw" style="background:#7c4dff" data-c="#7c4dff"></span><span class="sw" style="background:#14b8a6" data-c="#14b8a6"></span><span class="sw" style="background:#f97316" data-c="#f97316"></span><span class="sw" style="background:#2563eb" data-c="#2563eb"></span><span class="sw" style="background:#16a34a" data-c="#16a34a"></span></div>
+    <label for="song">A song you both love (YouTube link or direct audio URL)</label>
+    <input id="song" type="url" placeholder="https://www.youtube.com/watch?v=...">
+    <div class="hint">Optional. Leave empty for a card without music.</div>
+    <label for="nick">Nickname you call them (optional)</label>
+    <input id="nick" type="text" maxlength="30" placeholder="e.g. Sunshine">
+    <label for="met">The day you two met (optional)</label>
+    <input id="met" type="date">
+    <label for="msg">A short personal message (optional)</label>
+    <textarea id="msg" maxlength="400" rows="3" placeholder="Write something from the heart..."></textarea>
+    <label for="joke">An inside joke or one line about them (optional)</label>
+    <input id="joke" type="text" maxlength="120" placeholder="e.g. Still owes me a pizza from 2019">
+    <label for="from">Your name (optional)</label>
+    <input id="from" type="text" maxlength="40" placeholder="e.g. Mohammed">
+    <div id="err" class="err"></div>
+    <button class="main" type="submit">Create my link ✨</button>
+  </form>
+  <div id="res" class="result hidden">
+    <b>Your link is ready. Send it to them:</b>
+    <input id="link" type="text" readonly>
+    <div class="row"><button class="alt" id="copy" type="button">Copy link</button><button class="alt" id="prev" type="button">Preview</button><a id="wa" class="alt" style="text-decoration:none" target="_blank" rel="noopener">Send on WhatsApp</a></div>
+    <div class="hint">Everything is stored inside the link itself. No account, no server.</div>
+  </div>
+</main>
+
+<section id="card" class="hidden">
+  <canvas id="cf"></canvas>
+  <div class="box">
+    <div id="gate" class="open">
+      <button class="gift" id="giftbtn" aria-label="Open your gift">🎁</button>
+      <h2 id="gt">Someone made something for you</h2>
+      <button class="btn" id="openbtn">Tap to open</button>
+    </div>
+    <div id="show" class="hidden">
+      <p class="hb">Happy Birthday</p>
+      <h1 class="nm" id="cn"></h1>
+      <div class="age" id="ca"></div>
+      <p class="msg" id="cm"></p>
+      <div class="together hidden" id="ct"></div>
+      <blockquote class="pm hidden" id="cp"></blockquote>
+      <div class="joke hidden" id="cj"></div>
+      <ul class="wishes" id="cw"></ul>
+      <div class="cd" id="cd"></div>
+      <div class="player" id="pl"></div>
+      <div class="mk"><button class="alt" id="again" type="button">🎉 More confetti</button></div>
+      <p class="mk" id="fr"></p>
+      <p class="mk"><a id="makeown" href="./">Make a card for someone you love</a></p>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function enc(o){var s=JSON.stringify(o);var b=btoa(unescape(encodeURIComponent(s)));return b.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function dec(h){try{h=h.replace(/-/g,'+').replace(/_/g,'/');while(h.length%4)h+='=';return JSON.parse(decodeURIComponent(escape(atob(h))))}catch(e){return null}}
+function hex(c){return /^#[0-9a-fA-F]{6}$/.test(c)?c:'#ff4d8d'}
+function shade(c,a){var n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;function m(x){return Math.max(0,Math.min(255,Math.round(x+(a>0?(255-x)*a:x*a))))}return '#'+[m(r),m(g),m(b)].map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+function applyColor(c){c=hex(c);var s=document.documentElement.style;s.setProperty('--c',c);s.setProperty('--c2',shade(c,.55));s.setProperty('--bg',shade(c,.93))}
+function parseSong(u){
+  if(!u)return null;u=String(u).trim();var url;
+  try{url=new URL(u)}catch(e){return null}
+  if(!/^https?:$/.test(url.protocol))return null;
+  var h=url.hostname.replace(/^www\.|^m\./,''),id=null,t=0;
+  if(h==='youtu.be')id=url.pathname.slice(1).split('/')[0];
+  else if(h==='youtube.com'||h==='music.youtube.com'){
+    if(url.pathname==='/watch')id=url.searchParams.get('v');
+    else{var m=url.pathname.match(/^\/(embed|shorts|live|v)\/([^\/?]+)/);if(m)id=m[2]}
+  }
+  if(id){if(!/^[A-Za-z0-9_-]{11}$/.test(id))return null;
+    var ts=url.searchParams.get('t')||url.searchParams.get('start');if(ts&&/^\d+s?$/.test(ts))t=parseInt(ts);
+    return {k:'yt',id:id,t:t}}
+  if(/\.(mp3|m4a|wav|ogg|oga|aac|opus|flac)$/i.test(url.pathname)||/\.(mp3|m4a|wav|ogg)(\?|$)/i.test(u))return {k:'au',u:url.href};
+  return {k:'bad'};
+}
+function ageInfo(dob){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dob||'');if(!m)return null;
+  var y=+m[1],mo=+m[2]-1,d=+m[3],now=new Date(),ty=now.getFullYear();
+  var today=new Date(ty,now.getMonth(),now.getDate());
+  var bd=new Date(ty,mo,d);var age=ty-y;
+  var diff=Math.round((bd-today)/864e5);
+  if(diff<-0&&false){}
+  return {age:age,diff:diff,bd:bd};
+}
+function ord(n){var s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
+var G={
+ f:{t:'queen',he:'she',w:['You are one of the kindest people anyone could know.','Every year you get better, and every year you are just as kind.','May this year be as lovely as you are.']},
+ m:{t:'king',he:'he',w:['You are one of the kindest people anyone could know.','Every year you get better, and every year you are just as kind.','May this year be as great as you are.']},
+ x:{t:'star',he:'they',w:['You are one of the kindest people anyone could know.','Every year you get better, and every year you are just as kind.','May this year be as bright as you are.']}
+};
+/* confetti */
+var cv,cx,parts=[],raf=0;
+function sizeCv(){cv.width=innerWidth;cv.height=innerHeight}
+function burst(n,x,y){
+  var cols=[getComputedStyle(document.documentElement).getPropertyValue('--c').trim(),getComputedStyle(document.documentElement).getPropertyValue('--c2').trim(),'#ffd166','#ffffff','#06d6a0','#118ab2'];
+  for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,s=4+Math.random()*9;
+    parts.push({x:x==null?innerWidth/2:x,y:y==null?innerHeight*.4:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-6,r:4+Math.random()*5,c:cols[i%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*.4,life:140+Math.random()*80})}
+  if(!raf)loop();
+}
+function loop(){cx.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(function(p){return p.life>0&&p.y<cv.height+20});
+  parts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.22;p.vx*=.99;p.rot+=p.vr;p.life--;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.c;cx.globalAlpha=Math.min(1,p.life/40);cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore()});
+  raf=parts.length?requestAnimationFrame(loop):0}
+function floaters(){var e=['🎈','🎉','🎂','✨','🎁','💖'];
+  setInterval(function(){var s=document.createElement('span');s.className='float';s.textContent=e[Math.floor(Math.random()*e.length)];
+    s.style.left=Math.random()*100+'vw';s.style.animationDuration=(6+Math.random()*6)+'s';document.body.appendChild(s);setTimeout(function(){s.remove()},13000)},700)}
+
+function showCard(d){
+  d=d||{};var name=String(d.n||'').trim().slice(0,40)||'Friend';
+  var g=G[d.g]||G.x;
+  applyColor(d.c);
+  document.title='Happy Birthday '+name+'! 🎂';
+  $('maker').classList.add('hidden');$('card').classList.remove('hidden');
+  $('cn').textContent=name;
+  $('gt').textContent=(d.f?String(d.f).slice(0,40):'Someone')+' made something special for you';
+  var ai=ageInfo(d.b);
+  if(ai&&ai.age>0&&ai.age<130){$('ca').textContent='Turning '+ai.age+' today? Here is to '+ord(ai.age)+'!';
+    var dd=ai.diff;
+    $('ca').textContent='🎈 '+ord(ai.age)+' birthday 🎈';
+    if(dd>0)$('cd').textContent='Only '+dd+' day'+(dd>1?'s':'')+' to go until the big day.';
+    else if(dd===0)$('cd').textContent='Today is your day!';
+  }else{$('ca').classList.add('hidden')}
+  $('cm').textContent='Another year, and you are still a wonderful '+(d.g==='x'?'person':d.g==='m'?'man':'woman')+'. Happy birthday, '+g.t+'!';
+  $('cw').innerHTML='';g.w.forEach(function(w){var li=document.createElement('li');li.textContent='💛 '+w;$('cw').appendChild(li)});
+  if(d.f)$('fr').textContent='With love, '+String(d.f).slice(0,40)+' 💌';
+  var nk=String(d.k||'').trim().slice(0,30);
+  if(nk)$('cm').textContent='Dear '+nk+', '+$('cm').textContent.charAt(0).toLowerCase()+$('cm').textContent.slice(1);
+  var mi=ageInfo(d.m);
+  if(mi){var met=new Date(+d.m.slice(0,4),+d.m.slice(5,7)-1,+d.m.slice(8,10)),now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    var days=Math.round((t0-met)/864e5);
+    if(days>0){var yrs=Math.floor(days/365.25);
+      $('ct').textContent='You two have known each other for '+days.toLocaleString('en-US')+' days'+(yrs>=1?' (over '+yrs+' year'+(yrs>1?'s':'')+')':'')+'. 💞';$('ct').classList.remove('hidden')}}
+  if(d.p&&String(d.p).trim()){$('cp').textContent=String(d.p).trim().slice(0,400);$('cp').classList.remove('hidden')}
+  if(d.j&&String(d.j).trim()){$('cj').textContent='😄 '+String(d.j).trim().slice(0,120);$('cj').classList.remove('hidden')}
+  var song=parseSong(d.s);
+  cv=$('cf');cx=cv.getContext('2d');sizeCv();addEventListener('resize',sizeCv);
+  function open(){
+    $('gate').classList.add('hidden');$('show').classList.remove('hidden');
+    burst(160);setTimeout(function(){burst(100,innerWidth*.2,innerHeight*.5)},500);setTimeout(function(){burst(100,innerWidth*.8,innerHeight*.5)},900);
+    floaters();
+    var pl=$('pl');pl.innerHTML='';
+    try{
+    if(song&&song.k==='yt'){
+      var f=document.createElement('iframe');
+      f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.title='Our song';
+      f.src='https://www.youtube-nocookie.com/embed/'+song.id+'?autoplay=1&rel=0&playsinline=1&loop=1&playlist='+song.id+(song.t?'&start='+song.t:'');
+      pl.appendChild(f);
+      var n=document.createElement('p');n.className='note';n.textContent='🎵 Our song. If it does not start, press play.';pl.appendChild(n);
+    }else if(song&&song.k==='au'){
+      var a=document.createElement('audio');a.controls=true;a.loop=true;a.src=song.u;a.preload='auto';
+      a.onerror=function(){pl.innerHTML='<p class="note">🎵 The song could not be loaded, but the wishes still stand.</p>'};
+      pl.appendChild(a);var p=a.play();if(p&&p.catch)p.catch(function(){});
+    }else if(song&&song.k==='bad'){
+      pl.innerHTML='<p class="note">🎵 There was a song here, but its link did not work.</p>';
+    }
+    }catch(e){}
+  }
+  $('openbtn').onclick=open;$('giftbtn').onclick=open;
+  $('again').onclick=function(){burst(180)};
+  $('makeown').onclick=function(e){e.preventDefault();location.hash='';location.reload()};
+  document.addEventListener('click',function(e){if(!$('show').classList.contains('hidden')&&e.target.tagName!=='A'&&e.target.tagName!=='IFRAME'&&e.target.tagName!=='AUDIO')burst(40,e.clientX,e.clientY)});
+}
+
+function showMaker(){
+  $('card').classList.add('hidden');$('maker').classList.remove('hidden');
+  var col=$('color');
+  function setC(c){col.value=c;applyColor(c)}
+  Array.prototype.forEach.call(document.querySelectorAll('.sw'),function(s){s.onclick=function(){setC(s.dataset.c)}});
+  col.oninput=function(){applyColor(col.value)};
+  var cur=null;
+  function linkOf(d){var u=location.href.split('#')[0];return u+'#c='+enc(d)}
+  $('f').onsubmit=function(e){e.preventDefault();$('err').textContent='';
+    var n=$('name').value.trim(),b=$('dob').value,s=$('song').value.trim();
+    if(!n){$('err').textContent='Please enter their name.';return}
+    if(!b){$('err').textContent='Please choose their birth date.';return}
+    if(s){var p=parseSong(s);if(!p||p.k==='bad'){$('err').textContent='That song link is not a YouTube link or a direct audio file (.mp3, .m4a, .wav, .ogg). Fix it or leave it empty.';return}}
+    cur={n:n,b:b,g:$('gender').value,c:col.value,s:s,f:$('from').value.trim(),k:$('nick').value.trim(),m:$('met').value,p:$('msg').value.trim(),j:$('joke').value.trim()};
+    var l=linkOf(cur);$('link').value=l;$('res').classList.remove('hidden');
+    $('wa').href='https://wa.me/?text='+encodeURIComponent('I made something for you 🎂 '+l);
+    $('res').scrollIntoView({behavior:'smooth'});
+  };
+  $('copy').onclick=function(){var i=$('link');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}$('copy').textContent='Copied ✓';setTimeout(function(){$('copy').textContent='Copy link'},1500)};
+  $('prev').onclick=function(){window.open($('link').value,'_blank')};
+}
+
+function route(){var m=/^#c=(.+)$/.exec(location.hash);
+  if(m){var d=dec(m[1]);if(d&&typeof d==='object'){showCard(d);return}
+    showCard({n:'Friend',c:'#ff4d8d',g:'x'});return}
+  showMaker()}
+window.addEventListener('hashchange',function(){if(/^#c=/.test(location.hash))location.reload()});
+route();
+})();
+</script>
+</body>
+</html>
